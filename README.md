@@ -9,7 +9,7 @@ The reading program shared by the Sanskrit text pages on stephensiemens.com. Eac
 
 | Text | Repository | Page | Reader |
 |---|---|---|---|
-| Devī Māhātmya | [stephensiemens/devimahatmya](https://github.com/stephensiemens/devimahatmya) | stephensiemens.com/devimahatmya | v1.0.0 |
+| Devī Māhātmya | [stephensiemens/devimahatmya](https://github.com/stephensiemens/devimahatmya) | stephensiemens.com/devimahatmya | 1.0.0 |
 | Rāmāyaṇa | [stephensiemens/ramayana](https://github.com/stephensiemens/ramayana) | stephensiemens.com/ramayana | its own copy (program v31); to move onto this reader |
 
 ## Layout
@@ -37,10 +37,11 @@ The built page is self-contained: it loads only its own program and data files f
 
 ## Versions
 
-Texts pin a tag (`reader.json` in each text repository), so a change here never alters a live page by itself.
+`VERSION` holds the version number. Each text pins the reader by commit (`reader.json` in its repository: the commit and the version number it carries), so a change here never alters a live page by itself.
 
-- A change that alters what any text's page shows gets a new tag.
-- Each text moves to the new tag when its own next release is built and tested.
-- Before tagging, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
+- A change that alters what any text's page shows raises the version number.
+- Each text moves its pin when its own next release is built and tested.
+- Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
+- History on `main` is never rewritten, because the texts' pins point into it.
 
-- **v1.0.0** (25 December 2026): taken from the Devī Māhātmya page (program v5). That program had been adapted the same day from the Rāmāyaṇa page's program v31, adding feature switches, roman spacing as printed or divided, and panel notes for corrected, seam and unproven words.
+- **1.0.0** (25 December 2026, commit a83fd1c): taken from the Devī Māhātmya page (program v5). That program had been adapted the same day from the Rāmāyaṇa page's program v31, adding feature switches, roman spacing as printed or divided, and panel notes for corrected, seam and unproven words.

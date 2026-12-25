@@ -1,9 +1,9 @@
 # Rules for work in sanskrit-reader
 
 - This is shared code. A change here can alter every text page that uses it.
-  - Never move or rewrite a tag.
-  - Make a new tag for any change that alters a page's output.
-  - Before tagging, build each text's current program from its repository with `READER_DIR=<this checkout>`. A text the change was not meant to alter must come out byte-identical to its published `site/` file.
+  - Never rewrite history on main: the texts pin commits in it.
+  - Raise `VERSION` for any change that alters a page's output.
+  - Before releasing a change, build each text's current program from its repository with `READER_DIR=<this checkout>`. A text the change was not meant to alter must come out byte-identical to its published `site/` file.
 - No text's data and no edition's text belongs here. The editions' texts belong to their publishers and are published nowhere.
 - Releases to stephensiemens.com:
   - Use the built-in browser with Stephen's WordPress session. Never type, ask for or store a password.
