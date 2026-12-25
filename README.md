@@ -1,0 +1,46 @@
+# sanskrit-reader
+
+The reading program shared by the Sanskrit text pages on stephensiemens.com. Each text keeps its own repository: its words, settings, home page, documentation and published files. This repository holds what they have in common:
+
+- the page program: clickable words, grammar, dictionary entries, search, vocabulary lists, "Split sandhi", and roman letters as printed or with the words divided;
+- the sandhi module that proves a word division;
+- the build script;
+- the release helpers.
+
+| Text | Repository | Page | Reader |
+|---|---|---|---|
+| Devī Māhātmya | [stephensiemens/devimahatmya](https://github.com/stephensiemens/devimahatmya) | stephensiemens.com/devimahatmya | v1.0.0 |
+| Rāmāyaṇa | [stephensiemens/ramayana](https://github.com/stephensiemens/ramayana) | stephensiemens.com/ramayana | its own copy (program v31); to move onto this reader |
+
+## Layout
+
+| | |
+|---|---|
+| `reader/` | The program parts, in build order: `part_translit.js` (transliteration, grammar labels), `v4_data.js` (drawing the text), `part_words.js` (the word panel, parsing, vocabulary lists), `part_tools.js` (search, lists), `v4_wiring.js` (navigation, controls). |
+| `build/build_app.sh` | `build_app.sh <TEXT_DIR> <N> <OUT_DIR>`: joins the text's `head.js`, the reader, and the text's `about.js` in that order. It writes the data-file versions and the Documentation numbers into the program, then writes `<prefix>-app-vN.txt` (one English header line, then the program base64-encoded). |
+| `tools/sandhi.py` | External sandhi written forwards, from separate words to printed letters. `check(line, words, compounds)` says whether the separated words rebuild the printed line, which is the proof behind every word division shown. Written for the Devī Māhātmya word analysis (Sept.–Oct. 2026). |
+| `release/release_helpers.js` | `up` / `pre` / `sw`: upload a file from a text repository to the WordPress Media Library after checking its sha256, test-draw a version in a hidden frame, and point the page at it. Used from the Claude desktop app's built-in browser with Stephen's WordPress session; no password is ever typed. |
+
+## What a text supplies
+
+A text directory (e.g. `devimahatmya/text/`) contains:
+
+- `text.json`: `prefix` (file names, e.g. `dm`), `title`, `slug`, WordPress `page` id, `header` (the first line of the program file; `{N}` is replaced by the version), `base` (upload folder).
+- `head.js`: settings (`CONFIG`, `FEAT`), the books and chapters, the home page, styles, saved state.
+- `about.js`: the Documentation page.
+- `release.json`: version numbers of the data files.
+- `stats.json`: numbers for the Documentation page, written by the text's exporter.
+
+The data files (`<prefix>-book1-vN.txt`, `-dict-`, `-index-`, `-alltext-`) are each one header line followed by JSON. They are made by the text's own exporter and published from the text's `site/` folder.
+
+The built page is self-contained: it loads only its own program and data files from stephensiemens.com and calls no outside service.
+
+## Versions
+
+Texts pin a tag (`reader.json` in each text repository), so a change here never alters a live page by itself.
+
+- A change that alters what any text's page shows gets a new tag.
+- Each text moves to the new tag when its own next release is built and tested.
+- Before tagging, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
+
+- **v1.0.0** (25 December 2026): taken from the Devī Māhātmya page (program v5). That program had been adapted the same day from the Rāmāyaṇa page's program v31, adding feature switches, roman spacing as printed or divided, and panel notes for corrected, seam and unproven words.
