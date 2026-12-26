@@ -38,7 +38,11 @@ function index(B) {
   B.words.forEach((w, i) => B._wordsByLine[w[0]].push(i));
   const order = B.lemmas.map((l, i) => i).sort((a, c) => B.lemmas[c][5] - B.lemmas[a][5]);
   B._rank = new Array(B.lemmas.length); order.forEach((li, r) => B._rank[li] = r);
-  B._tr = {}; (B.pargiter || []).forEach(p => { (B._tr[p[0]] = B._tr[p[0]] || []).push(p[1]); });
+  // a translation paragraph stands after the last line it covers (p[0]); it covers the lines after the
+  // paragraph before it, so its label can name the verses it translates (1.2.0)
+  B._tr = {}; let from = 0;
+  (B.pargiter || []).slice().sort((x, y) => x[0] - y[0]).forEach(p => {
+    (B._tr[p[0]] = B._tr[p[0]] || []).push({ t: p[1], a: Math.min(from, p[0]), b: p[0] }); from = p[0] + 1; });
 }
 
 // ---------- read view ----------
@@ -65,7 +69,11 @@ function showSarga(B, verse) {
       if (B._tr[li]) tr = tr.concat(B._tr[li]);
     }
     if (st.words) h += verseWords(B, lis);
-    if (st.tr && FEAT.translation) for (const t of tr) h += `<div class="trbox"><span class="trl">PARGITER (1904)</span>${esc(t)}</div>`;
+    if (st.tr && FEAT.translation) for (const t of tr) {
+      const la = B.lines[t.a], lb = B.lines[t.b], ra = ref(la[1], la[2]), rb = ref(lb[1], lb[2]);
+      const span = ra === rb ? `VERSE ${ra}` : `VERSES ${ra}–${rb}`;
+      h += `<div class="trbox"><span class="trl">PARGITER (1904) · ${span}</span>${esc(t.t)}</div>`;
+    }
     h += `</div></div>`;
   }
   B._verses = verses;
