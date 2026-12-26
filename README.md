@@ -19,7 +19,7 @@ The reading program shared by the Sanskrit text pages on stephensiemens.com. Eac
 | `reader/` | The program parts, in build order: `part_translit.js` (transliteration, grammar labels), `v4_data.js` (drawing the text), `part_words.js` (the word panel, parsing, vocabulary lists), `part_tools.js` (search, lists), `v4_wiring.js` (navigation, controls). |
 | `build/build_app.sh` | `build_app.sh <TEXT_DIR> <N> <OUT_DIR>`: joins the text's `head.js`, the reader, and the text's `about.js` in that order. It writes the data-file versions and the Documentation numbers into the program, then writes `<prefix>-app-vN.txt` (one English header line, then the program base64-encoded). |
 | `tools/sandhi.py` | External sandhi written forwards, from separate words to printed letters. `check(line, words, compounds)` says whether the separated words rebuild the printed line, which is the proof behind every word division shown. Written for the Devī Māhātmya word analysis (Sept.–Oct. 2026). |
-| `release/release_helpers.js` | `up` / `pre` / `sw`: upload a file from a text repository to the WordPress Media Library after checking its sha256, test-draw a version in a hidden frame, and point the page at it. Used from the Claude desktop app's built-in browser with Stephen's WordPress session; no password is ever typed. |
+| `release/release_helpers.js` | `up` / `pre` / `sw`: upload a file from a text repository to the WordPress Media Library after checking its sha256, test-draw a version in a hidden frame, and point the page at it. Used from a browser signed in to WordPress; no password is ever typed or stored. |
 
 ## What a text supplies
 

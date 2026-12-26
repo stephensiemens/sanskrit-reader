@@ -1,5 +1,5 @@
 // Release helpers for the text pages on stephensiemens.com (shared by every text that uses sanskrit-reader).
-// Run in the Claude desktop app's built-in browser, signed in to stephensiemens.com, in a tab on
+// Run in a browser signed in to stephensiemens.com, in a tab on
 // https://stephensiemens.com/robots.txt. No password is typed: the browser's WordPress session is used.
 // If /wp-admin/admin-ajax.php?action=rest-nonce answers 0, the session has ended: open /wp-admin/ and sign in.
 //
