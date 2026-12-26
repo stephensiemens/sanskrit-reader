@@ -44,6 +44,9 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.3.0** (26 December 2026): the whole Monier-Williams entry on request. Where the dictionary file shortens an entry
+  (over 900 letters, ending "…"), the entry carries a "Full entry" button that loads it from the text's
+  `<prefix>-mwfull-vN.txt` (`FILE.mwfull`, with `mwfull` in release.json). A text without `FILE.mwfull` is drawn as before.
 - **1.2.0** (26 December 2026): each translation paragraph is labelled with the verses it translates
   ("PARGITER (1904) · VERSES 1.3–1.14"); a paragraph covers the lines after the paragraph before it.
 - **1.1.0** (25 December 2026): an optional note under each chapter heading (`CONFIG.chapterNote`, written by the text), and links of the form `#about-<id>` that open the Documentation at the element `doc-<id>`. Without `chapterNote` a page is drawn as before.

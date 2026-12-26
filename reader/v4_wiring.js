@@ -207,6 +207,13 @@ $('.goto').onsubmit = e => {
 };
 ROOT.addEventListener('click', e => {
   const t = e.target;
+  const mf = t.closest('button.mwfull');
+  if (mf) {
+    mf.disabled = true; mf.textContent = 'Loading…';
+    loadMwFull().then(F => { const x = F[mf.dataset.e]; if (x) { mf.parentNode.querySelector('.mwt').textContent = x; mf.remove(); } else { mf.textContent = 'Not available'; } })
+      .catch(() => { mf.disabled = false; mf.textContent = 'Full entry (could not load; try again)'; });
+    return;
+  }
   const nv = t.closest('.snav button, .nav');
   if (nv) { if (nv.dataset.s) { st.sarga = +nv.dataset.s; const bottom = !!nv.closest('.snav'); go().then(() => bottom ? $('.text').scrollIntoView() : toText()); } return; }
   const cg = t.closest('.chg');

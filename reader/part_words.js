@@ -27,7 +27,8 @@ function paradigmHTML(B, w) {
 function mwHTML(B, e, open) {
   if (!B.mw) return '';
   const m = B.mw[e]; if (!m) return '';
-  return `<details class="mw"${open ? ' open' : ''}><summary><u>${sk(m[0])}</u> ${esc(m[1])} — ${esc(m[2])}</summary>${esc(m[3])} <span class="note">(MW p. ${esc(m[4])})</span></details>`;
+  const cut = FILE.mwfull && m[3].endsWith('…');   // shortened in the dictionary file: the whole entry is one click away
+  return `<details class="mw"${open ? ' open' : ''}><summary><u>${sk(m[0])}</u> ${esc(m[1])} — ${esc(m[2])}</summary><span class="mwt">${esc(m[3])}</span>${cut ? ` <button class="mwfull" data-e="${esc(e)}">Full entry</button>` : ''} <span class="note">(MW p. ${esc(m[4])})</span></details>`;
 }
 function wordEntry(B, w, opts) {
   // one word: dictionary form, grammar, meaning, Monier-Williams, table

@@ -31,6 +31,12 @@ function loadEds(b) {
   }
   return EDS[b];
 }
+// the Monier-Williams entries the dictionary file shortens, in full (FILE.mwfull, a text's option; 1.3.0)
+let MWFULL = null;
+function loadMwFull() {
+  if (!MWFULL) { MWFULL = getText(BASE + FILE.mwfull()); MWFULL.catch(() => { MWFULL = null; }); }
+  return MWFULL;
+}
 function loadChanges(b) { return Promise.resolve(null); }   // the Rāmāyaṇa's change lists; the Devī Māhātmya's notes are in the book file
 function index(B) {
   B._sargas = [...new Set(B.lines.map(l => l[1]))];
