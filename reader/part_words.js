@@ -198,6 +198,12 @@ ROOT.addEventListener('click', e => {
   e.stopPropagation();
   ROOT.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel')); t.classList.add('sel');
   showWords(t.dataset.w.split(',').map(Number));
+  // where the panel is a sheet over the foot of the screen (phones), keep the word clicked above it (1.10.0)
+  const pn = $('.panel');
+  if (getComputedStyle(pn).position === 'fixed') {
+    const top = pn.getBoundingClientRect().top, r = t.getBoundingClientRect();
+    if (r.bottom > top - 12) window.scrollBy({ top: r.bottom - top + 48, behavior: 'smooth' });
+  }
 });
 ROOT.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('w')) { e.preventDefault(); e.target.click(); } });
 

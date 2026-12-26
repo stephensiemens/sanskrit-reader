@@ -44,6 +44,7 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.10.0** (26 December 2026): `CONFIG.padaWrap` sets a half-verse as its two quarter-lines (`<span class="pd">`, split at the space nearest half its syllables), so a text can have a narrow screen break the line where the metre does; where the word panel is a sheet over the foot of the screen (phones), a word clicked low on the screen is scrolled up above it.
 - **1.9.0** (26 December 2026): a compound that runs on across two quarter-lines of a long metre (its parts on both
   lines share one compound number) opens whole in the word panel from either line. `tools/sandhi.py` also lets a vowel
   double a following ch (*vai cchinne*), which the sandhi proof needs for such lines.

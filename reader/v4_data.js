@@ -158,15 +158,32 @@ function lineHTML(B, li) {
     if (g && (S(wi) < g.e || g.join || (w[6] && g.cpd === w[6]))) { g.ws.push(wi); g.e = Math.max(g.e, E(wi)); g.cpd = w[6] || 0; g.join = !!J(wi); }
     else groups.push({ s: S(wi), e: E(wi), ws: [wi], cpd: w[6] || 0, join: !!J(wi) });
   }
-  let o = '', pos = 0;
+  // where a text asks for it (CONFIG.padaWrap; 1.10.0), a half-verse is set as its two quarter-lines, each kept whole
+  // where it fits, so that a narrow screen breaks the line where the metre does: at the space nearest half its syllables
+  let cut = -1;
+  if (CONFIG.padaWrap && !isSpk(B.lines[li])) {
+    const syl = iast ? t => (t.toLowerCase().match(/ai|au|[aāiīuūṛṝḷḹeo]/g) || []).length
+                     : t => (t.match(/[\u0904-\u0914\u0960\u0961]|[\u0915-\u0939\u0958-\u095f](?!\u093c?\u094d)/g) || []).length;
+    const total = syl(text);
+    if (total >= 14) {
+      let best = 1.01;
+      for (let i = text.indexOf(' '); i > 0; i = text.indexOf(' ', i + 1)) {
+        if (groups.some(g => i >= g.s && i < g.e)) continue;
+        const d = Math.abs(syl(text.slice(0, i)) - total / 2);
+        if (d < best) { best = d; cut = i; }
+      }
+    }
+  }
+  const sep = (a, b) => cut >= a && cut < b ? gap(text.slice(a, cut)) + '</span> <span class="pd">' + gap(text.slice(cut + 1, b)) : gap(text.slice(a, b));
+  let o = cut >= 0 ? '<span class="pd">' : '', pos = 0;
   for (const g of groups) {
-    if (g.s > pos) o += gap(text.slice(pos, g.s));
+    if (g.s > pos) o += sep(pos, g.s);
     const unc = g.ws.some(wi => B.words[wi][16]);
     const hl = HL >= 0 && g.ws.some(wi => B.words[wi][4] === HL);
     o += `<span class="w${unc ? ' unc' : ''}${hl ? ' hl' : ''}" tabindex="0" role="button" data-w="${g.ws.join(',')}"${unc ? ' title="Least certain: click for details"' : ''}>${show(text.slice(g.s, g.e))}</span>`;
     pos = g.e;
   }
-  return o + gap(text.slice(pos));
+  return o + sep(pos, text.length) + (cut >= 0 ? '</span>' : '');
 }
 // a line's words written separately, the sandhi undone; the members of a compound are joined by hyphens
 function splitLine(B, li) {
