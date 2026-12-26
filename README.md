@@ -44,4 +44,5 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.1.0** (25 December 2026): an optional note under each chapter heading (`CONFIG.chapterNote`, written by the text), and links of the form `#about-<id>` that open the Documentation at the element `doc-<id>`. Without `chapterNote` a page is drawn as before.
 - **1.0.0** (25 December 2026, commit a83fd1c): taken from the Devī Māhātmya page (program v5). That program had been adapted the same day from the Rāmāyaṇa page's program v31, adding feature switches, roman spacing as printed or divided, and panel notes for corrected, seam and unproven words.

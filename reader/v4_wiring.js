@@ -133,6 +133,8 @@ function showHome() {
 }
 function route() {
   if (location.hash === '#about') return showAbout();
+  // #about-<id> opens the Documentation at the element with id "doc-<id>"
+  if (location.hash.startsWith('#about-')) { showAbout(); const t = document.getElementById('doc-' + location.hash.slice(7)); if (t) t.scrollIntoView(); return; }
   if (FEAT.search && location.hash.startsWith('#search')) { let q = ''; try { q = decodeURIComponent(location.hash.slice(8)); } catch (e) {} return showSearch(q); }
   const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash || '');
   if (m && +m[1] >= 1 && +m[1] <= BK[1].sargas) showBook(1, +m[1], m[2] ? +m[2] : 0);

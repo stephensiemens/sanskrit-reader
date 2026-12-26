@@ -53,7 +53,8 @@ function showSarga(B, verse) {
   if (st.ed && FEAT.editions) { showEdition(B, s, verse); return; }
   const verses = new Map();
   B.lines.forEach((l, li) => { if (l[1] === s) { if (!verses.has(l[2])) verses.set(l[2], []); verses.get(l[2]).push(li); } });
-  let h = `<div class="head"><h2>Chapter ${s} <span class="chn" lang="sa">${st.script === 'iast' ? CHAP[s][0] : CHAP[s][1]}</span></h2><span>${verses.size} verses</span></div>`;
+  let h = `<div class="head"><h2>Chapter ${s} <span class="chn" lang="sa">${st.script === 'iast' ? CHAP[s][0] : CHAP[s][1]}</span></h2><span>${verses.size} verses</span></div>` +
+    (CONFIG.chapterNote ? `<p class="chnote">${CONFIG.chapterNote}</p>` : '');
   for (const [vn, lis] of verses) {
     h += `<div class="verse" id="rce-v${B.book}-${s}-${vn}"><button class="vn" data-vn="${vn}" aria-expanded="${st.words ? 'true' : 'false'}" title="Show or hide the words of this verse">${ref(s, vn)}</button><div>`;
     let tr = [];
