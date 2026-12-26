@@ -5,7 +5,7 @@ function lookup(B, q) {
   if (!B._lemKey) {
     B._lemKey = B.lemmas.map(L => fold(L[0]));
     B._formIdx = new Map();
-    B.words.forEach(w => { const k = fold(w[3]); let s = B._formIdx.get(k); if (!s) B._formIdx.set(k, s = new Set()); s.add(w[4]); });
+    B.words.forEach(w => { for (const k of new Set([fold(w[3]), fold(pf(w))])) { let s = B._formIdx.get(k); if (!s) B._formIdx.set(k, s = new Set()); s.add(w[4]); } });
   }
   const k = key(q); if (!k) return [];
   const hit = new Map();   // lemma index -> rank (lower is better)
@@ -35,7 +35,7 @@ function showLemma(li) {
   if (L[9]) h += `<div class="note" style="margin-top:4px">${esc(L[9])}</div>`;
   const occ = B._occ[li], MAX = 400;
   h += `<h3>Where it occurs</h3><div class="occs">`;
-  for (const wi of occ.slice(0, MAX)) { const w = B.words[wi], l = B.lines[w[0]]; h += `<a class="occ" href="${href(l[1], l[2])}"><span>${l[1]}.${l[2]}</span><em>${sk(w[3])}</em></a>`; }
+  for (const wi of occ.slice(0, MAX)) { const w = B.words[wi], l = B.lines[w[0]]; h += `<a class="occ" href="${href(l[1], l[2])}"><span>${l[1]}.${l[2]}</span><em>${sk(pf(w))}</em></a>`; }
   h += `</div>`;
   if (occ.length > MAX) h += `<p class="note">and ${occ.length - MAX} more</p>`;
   if (FEAT.concordance) h += `<div class="allbooks"></div>`;
@@ -65,14 +65,17 @@ function setView(v) {
   $('.wordsT').setAttribute('aria-pressed', !!st.words);
   $('.wordsT').textContent = st.words ? 'Hide parsing' : 'Show parsing';
   $('.wordsT').hidden = !k.words || !FEAT.wordByWord || v === 'print';
-  $('.splitT').setAttribute('aria-pressed', !!st.split);
-  $('.splitT').hidden = !k.words || !FEAT.wordByWord || v === 'print';
+  // the sandhi: a "Split sandhi" toggle (.splitT), or Merged | Split tabs (.sandhiT, buttons data-sn="0|1"; 1.5.0)
+  const splitHide = !k.words || !FEAT.wordByWord || v === 'print' || !!st.ed;
+  if ($('.splitT')) { $('.splitT').setAttribute('aria-pressed', !!st.split); $('.splitT').hidden = splitHide; }
+  ROOT.querySelectorAll('[data-sn]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.sn === '1') === !!st.split));
+  if ($('.sandhiT')) $('.sandhiT').hidden = splitHide;
   $('.sgrp').hidden = $('.find').hidden = v === 'print';   // the chapter and the search box belong to reading
   $('.trT').hidden = !FEAT.translation || v === 'print' || !!st.ed;
   $('.trT').setAttribute('aria-pressed', !!st.tr);
   if ($('.trsel')) $('.trsel').hidden = $('.trT').hidden || !st.tr || TRS().length < 2;
   $('.edsel').hidden = !FEAT.editions || v === 'print';
-  if (st.ed) { $('.wordsT').hidden = true; $('.splitT').hidden = true; }
+  if (st.ed) $('.wordsT').hidden = true;
   $('.main').style.display = v === 'read' ? '' : 'none';
   $('.printui').style.display = v === 'print' ? 'block' : 'none';
   $('.out').style.display = v === 'print' && $('.out').innerHTML ? 'block' : 'none';
@@ -165,7 +168,8 @@ $('.sarga').onchange = () => { st.sarga = +$('.sarga').value; go().then(toText);
 ROOT.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { setScript(b.dataset.sc); save(); go(); if (st.view === 'print') refreshList(); });
 ROOT.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { st.rspace = b.dataset.sp; setScript(st.script); save(); go(); });
 $('.wordsT').onclick = () => { st.words = !st.words; setView(st.view); go(); };
-$('.splitT').onclick = () => { st.split = !st.split; setView(st.view); go(); };
+if ($('.splitT')) $('.splitT').onclick = () => { st.split = !st.split; setView(st.view); go(); };
+ROOT.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => { const on = b.dataset.sn === '1'; if (on === !!st.split) return; st.split = on; setView(st.view); go(); });
 ROOT.querySelectorAll('.modeT [data-view]').forEach(b => b.onclick = () => { if (st.view !== b.dataset.view) setView(b.dataset.view); });
 ROOT.querySelectorAll('.kindT [data-kind]').forEach(b => b.onclick = () => { setKind(b.dataset.kind); save(); refreshList(); });
 $('.printui').addEventListener('change', async e => {

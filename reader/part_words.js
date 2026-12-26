@@ -11,6 +11,11 @@ const UNC = {
   r: 'Not confirmed: the form is in the table of a different tense or mood from the one given here.',
   v: 'Not confirmed: Monier-Williams has no sure entry for this dictionary form, so the meaning is uncertain.'
 };
+// a word on its own, as before a pause: final s and r become ḥ, a final voiced stop its voiceless one (1.5.0).
+// The members of a compound before its last are stems and stay as they are.
+const PAUSE = { g: 'k', d: 't', 'ḍ': 'ṭ', b: 'p' };
+const pausa = f => f ? f.replace(/[sr]$/, 'ḥ').replace(/([gdḍb])h?$/, (m, c) => PAUSE[c]) : f;
+const pf = w => (w[6] && !w[8]) ? w[3] : pausa(w[3]);
 function paradigmHTML(B, w) {
   if (!B.par) return '<p class="note">Loading the declension table…</p>';
   if (w[11] < 0 || !B.par[w[11]]) return '';
@@ -33,7 +38,7 @@ function mwHTML(B, e, open) {
 function wordEntry(B, w, opts) {
   // one word: dictionary form, grammar, meaning, Monier-Williams, table
   const L = B.lemmas[w[4]];
-  let h = `<div><span class="form">${sk(w[3])}</span> → ${sk(L[0])} <span class="note">${UPOS[L[2]] || L[2]}${L[7] ? ' · with ' + L[7] : ''}</span></div>`;
+  let h = `<div><span class="form">${sk(pf(w))}</span> → ${sk(L[0])} <span class="note">${UPOS[L[2]] || L[2]}${L[7] ? ' · with ' + L[7] : ''}</span></div>`;
   const gl = gramLong(w, B);
   if (gl && w[5].case !== 'Cpd') h += `<div class="gram">${gl}</div><div class="gram skt">${gramSkt(w, B)}</div>`;
   h += glossLine(L);
@@ -147,7 +152,7 @@ function showWords(ids) {
   for (const u of units) {
     if (!u.cpd || u.ws.length < 2) { h += `<div class="entry">${wordEntry(B, B.words[u.ws[0]], { table: true })}</div>`; continue; }
     const parts = u.ws.map(i => B.words[i]), head = parts[parts.length - 1];
-    const whole = parts.map(p => sk(p[3])).join(' + ');
+    const whole = parts.map(p => sk(pf(p))).join(' + ');
     h += `<div class="entry cpd"><div class="cpdhead">Compound (samāsa), ${parts.length} parts</div><div class="cpdparts">${whole}</div>`;
     const gl = gramLong(head, B);
     if (gl) h += `<div class="gram">The compound is ${gl}<span class="skt"> (${gramSkt(head, B)})</span>, from its last part.</div>`;
@@ -222,8 +227,8 @@ async function makeList() {
         if (mode === 'mean') { rows += `<div class="pv-lem">${lemLine(L, w)}${q}</div>`; n++; continue; }
         const gr = det === 3 ? gramLong(w, B) + (gramSkt(w, B) ? ' (' + gramSkt(w, B) + ')' : '') : gramShort(w, B);
         rows += mode === 'gram'
-          ? `<div class="pv-row"><span>${sk(w[3])}</span><span>${sk(L[0])}</span><span>${gr}${q}</span></div>`
-          : `<div class="pv-row"><span>${sk(w[3])}</span><span>${det >= 2 ? gr : ''}${q}</span><span>${lemLine(L, w)}</span></div>`;
+          ? `<div class="pv-row"><span>${sk(pf(w))}</span><span>${sk(L[0])}</span><span>${gr}${q}</span></div>`
+          : `<div class="pv-row"><span>${sk(pf(w))}</span><span>${det >= 2 ? gr : ''}${q}</span><span>${lemLine(L, w)}</span></div>`;
         n++;
       }
       if (mode === 'mean') { h += rows; continue; }

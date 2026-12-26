@@ -77,6 +77,8 @@ function showSarga(B, verse) {
   B.lines.forEach((l, li) => { if (l[1] === s) { if (!verses.has(l[2])) verses.set(l[2], []); verses.get(l[2]).push(li); } });
   let h = `<div class="head"><h2>Chapter ${s} <span class="chn" lang="sa">${st.script === 'iast' ? CHAP[s][0] : CHAP[s][1]}</span></h2><span>${verses.size} verses</span></div>` +
     (CONFIG.chapterNote ? `<p class="chnote">${CONFIG.chapterNote}</p>` : '');
+  // a short note above the text while the sandhi is split, where the text gives one (CONFIG.splitHint; 1.5.0)
+  if (st.split && CONFIG.splitHint) h += `<p class="viewhint">${typeof CONFIG.splitHint === 'function' ? CONFIG.splitHint() : CONFIG.splitHint}</p>`;
   const trs = TRS(), tcur = trs.find(t => t.key === st.trk) || trs[0];
   const tmap = B._trs && B._trs[tcur.key];
   if (st.tr && FEAT.translation && !tmap) loadTr(B).then(() => { if (B._trs[tcur.key]) go(); }).catch(() => {});
@@ -170,7 +172,7 @@ function splitLine(B, li) {
   for (const wi of B._wordsByLine[li]) {
     const w = B.words[wi];
     if (!w[3]) continue;
-    o += `<span class="w${w[16] ? ' unc' : ''}" tabindex="0" role="button" data-w="${wi}">${sk(w[3])}</span>` + (w[6] && !w[8] ? '-' : ' ');
+    o += `<span class="w${w[16] ? ' unc' : ''}" tabindex="0" role="button" data-w="${wi}">${sk(pf(w))}</span>` + (w[6] && !w[8] ? '-' : ' ');
   }
   return `<div class="pp">${o.trim()}</div>`;
 }
@@ -180,7 +182,7 @@ function verseWords(B, lis, cite) {
   for (const li of lis) for (const wi of B._wordsByLine[li]) {
     const w = B.words[wi], L = B.lemmas[w[4]];
     const g = w[5].case === 'Cpd' ? 'in compound' : gramShort(w, B);
-    h += `<div class="vwr${w[6] ? ' cp' : ''}${w[16] ? ' unc' : ''}" data-wi="${wi}"><span class="f">${sk(w[3])}</span><span class="l">${sk(L[0])}</span><span class="g">${g}</span><span class="m">${L[3] ? esc(L[3]) : L[10] === 'p' ? NONE : ''}</span></div>`;
+    h += `<div class="vwr${w[6] ? ' cp' : ''}${w[16] ? ' unc' : ''}" data-wi="${wi}"><span class="f">${sk(pf(w))}</span><span class="l">${sk(L[0])}</span><span class="g">${g}</span><span class="m">${L[3] ? esc(L[3]) : L[10] === 'p' ? NONE : ''}</span></div>`;
   }
   if (cite && FEAT.cite && lis.length) {
     const l0 = B.lines[lis[0]], r = ref(l0[1], l0[2]);
