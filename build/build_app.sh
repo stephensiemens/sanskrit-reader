@@ -16,7 +16,7 @@ python3 - "$TEXT" "$JS" <<'PY'
 import json, re, sys, os
 text, js = sys.argv[1], sys.argv[2]
 r = json.load(open(os.path.join(text, 'release.json'))); s = open(js).read()
-v = '{' + ', '.join(f'{k}: {r[k]}' for k in ('words', 'dict', 'eds', 'changes', 'senses', 'index', 'alltext', 'mwfull') if k in r) + ' }'
+v = '{' + ', '.join(f'{k}: {r[k]}' for k in ('words', 'dict', 'eds', 'changes', 'senses', 'index', 'alltext', 'mwfull', 'tr') if k in r) + ' }'
 s = re.sub(r'/\*VERSIONS\*/\{[^}]*\}', '/*VERSIONS*/' + v, s)
 sp = os.path.join(text, 'stats.json')
 st = json.load(open(sp)) if os.path.exists(sp) else {}

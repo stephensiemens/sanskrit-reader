@@ -44,6 +44,11 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.4.0** (26 December 2026): more than one translation. A text lists them in `CONFIG.translations`
+  (`key`, `label` for the box, `name` for the menu); the first may be the book file's own `pargiter`, the others come
+  from `<prefix>-tr-vN.txt` (`FILE.tr`), loaded when chosen. A paragraph may give its first line
+  (`[last, text, first]`). A `.trsel` menu beside the Translation button picks one; without `CONFIG.translations`
+  the page is drawn as before.
 - **1.3.0** (26 December 2026): the whole Monier-Williams entry on request. Where the dictionary file shortens an entry
   (over 900 letters, ending "…"), the entry carries a "Full entry" button that loads it from the text's
   `<prefix>-mwfull-vN.txt` (`FILE.mwfull`, with `mwfull` in release.json). A text without `FILE.mwfull` is drawn as before.

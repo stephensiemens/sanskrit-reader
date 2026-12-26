@@ -70,6 +70,7 @@ function setView(v) {
   $('.sgrp').hidden = $('.find').hidden = v === 'print';   // the chapter and the search box belong to reading
   $('.trT').hidden = !FEAT.translation || v === 'print' || !!st.ed;
   $('.trT').setAttribute('aria-pressed', !!st.tr);
+  if ($('.trsel')) $('.trsel').hidden = $('.trT').hidden || !st.tr || TRS().length < 2;
   $('.edsel').hidden = !FEAT.editions || v === 'print';
   if (st.ed) { $('.wordsT').hidden = true; $('.splitT').hidden = true; }
   $('.main').style.display = v === 'read' ? '' : 'none';
@@ -154,6 +155,12 @@ $('.edsel').innerHTML = '<option value="">Established text</option>' + [['GP', '
 $('.edsel').value = st.ed || '';
 $('.edsel').onchange = () => { st.ed = $('.edsel').value; save(); setView(st.view); go(); };
 $('.trT').onclick = () => { st.tr = !st.tr; setView(st.view); go(); };
+if ($('.trsel')) {   // which translation, where a text offers more than one (CONFIG.translations; 1.4.0)
+  const ts = $('.trsel');
+  ts.innerHTML = TRS().map(t => `<option value="${t.key}">${esc(t.name || t.label)}</option>`).join('');
+  ts.value = TRS().some(t => t.key === st.trk) ? st.trk : TRS()[0].key;
+  ts.onchange = () => { st.trk = ts.value; save(); go(); };
+}
 $('.sarga').onchange = () => { st.sarga = +$('.sarga').value; go().then(toText); };
 ROOT.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { setScript(b.dataset.sc); save(); go(); if (st.view === 'print') refreshList(); });
 ROOT.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { st.rspace = b.dataset.sp; setScript(st.script); save(); go(); });

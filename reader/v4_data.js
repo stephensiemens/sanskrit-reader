@@ -44,11 +44,23 @@ function index(B) {
   B.words.forEach((w, i) => B._wordsByLine[w[0]].push(i));
   const order = B.lemmas.map((l, i) => i).sort((a, c) => B.lemmas[c][5] - B.lemmas[a][5]);
   B._rank = new Array(B.lemmas.length); order.forEach((li, r) => B._rank[li] = r);
-  // a translation paragraph stands after the last line it covers (p[0]); it covers the lines after the
-  // paragraph before it, so its label can name the verses it translates (1.2.0)
-  B._tr = {}; let from = 0;
-  (B.pargiter || []).slice().sort((x, y) => x[0] - y[0]).forEach(p => {
-    (B._tr[p[0]] = B._tr[p[0]] || []).push({ t: p[1], a: Math.min(from, p[0]), b: p[0] }); from = p[0] + 1; });
+  B._trs = { pargiter: trIndex(B.pargiter) }; B._tr = B._trs.pargiter;
+}
+// A translation is a list of paragraphs [last line, text] or [last line, text, first line]. A paragraph stands after
+// the last line it covers; without a first line it covers the lines after the paragraph before it, so its label can
+// name the verses it translates (1.2.0). Translations other than the book's own come from FILE.tr (1.4.0).
+function trIndex(paras) {
+  const m = {}; let from = 0;
+  (paras || []).slice().sort((x, y) => x[0] - y[0]).forEach(p => {
+    (m[p[0]] = m[p[0]] || []).push({ t: p[1], a: p.length > 2 ? p[2] : Math.min(from, p[0]), b: p[0] }); from = p[0] + 1; });
+  return m;
+}
+const TRS = () => CONFIG.translations || [{ key: 'pargiter', label: 'PARGITER (1904)' }];
+let TRF = null;
+function loadTr(B) {
+  if (!FILE.tr) return Promise.resolve(B);
+  if (!TRF) { TRF = getText(BASE + FILE.tr()); TRF.catch(() => { TRF = null; }); }
+  return TRF.then(T => { for (const k in T.translations) if (!B._trs[k]) B._trs[k] = trIndex(T.translations[k]); return B; });
 }
 
 // ---------- read view ----------
@@ -65,6 +77,9 @@ function showSarga(B, verse) {
   B.lines.forEach((l, li) => { if (l[1] === s) { if (!verses.has(l[2])) verses.set(l[2], []); verses.get(l[2]).push(li); } });
   let h = `<div class="head"><h2>Chapter ${s} <span class="chn" lang="sa">${st.script === 'iast' ? CHAP[s][0] : CHAP[s][1]}</span></h2><span>${verses.size} verses</span></div>` +
     (CONFIG.chapterNote ? `<p class="chnote">${CONFIG.chapterNote}</p>` : '');
+  const trs = TRS(), tcur = trs.find(t => t.key === st.trk) || trs[0];
+  const tmap = B._trs && B._trs[tcur.key];
+  if (st.tr && FEAT.translation && !tmap) loadTr(B).then(() => { if (B._trs[tcur.key]) go(); }).catch(() => {});
   for (const [vn, lis] of verses) {
     h += `<div class="verse" id="rce-v${B.book}-${s}-${vn}"><button class="vn" data-vn="${vn}" aria-expanded="${st.words ? 'true' : 'false'}" title="Show or hide the words of this verse">${ref(s, vn)}</button><div>`;
     let tr = [];
@@ -72,13 +87,13 @@ function showSarga(B, verse) {
       const l = B.lines[li], c = FEAT.editions && B.notes && B.notes[li];
       h += `<div class="ln${isSpk(l) ? ' spk' : ''}">${lineHTML(B, li)}${c ? `<span class="chg" role="button" tabindex="0" data-li="${li}" title="The editions differ in this line: click for every edition's reading" aria-label="The editions' readings of this line">\u2060°</span>` : ''}</div>`;
       if (st.split && !isSpk(l)) h += splitLine(B, li);
-      if (B._tr[li]) tr = tr.concat(B._tr[li]);
+      if (tmap && tmap[li]) tr = tr.concat(tmap[li]);
     }
     if (st.words) h += verseWords(B, lis);
     if (st.tr && FEAT.translation) for (const t of tr) {
       const la = B.lines[t.a], lb = B.lines[t.b], ra = ref(la[1], la[2]), rb = ref(lb[1], lb[2]);
       const span = ra === rb ? `VERSE ${ra}` : `VERSES ${ra}–${rb}`;
-      h += `<div class="trbox"><span class="trl">PARGITER (1904) · ${span}</span>${esc(t.t)}</div>`;
+      h += `<div class="trbox"><span class="trl">${esc(tcur.label)} · ${span}</span>${esc(t.t)}</div>`;
     }
     h += `</div></div>`;
   }
