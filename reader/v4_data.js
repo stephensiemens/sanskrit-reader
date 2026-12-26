@@ -13,7 +13,9 @@ function loadBook(b) {
 }
 function loadDict(b) {
   if (!DICT[b]) {
-    DICT[b] = Promise.all([loadBook(b), getText(BASE + FILE.dict(b)), Promise.resolve(null)])   // no senses file yet
+    // the senses file (FILE.senses) is read where the text asks for it (CONFIG.sensesFile; 1.6.0); without it, none
+    const S = CONFIG.sensesFile && FILE.senses ? getText(BASE + FILE.senses(b)).catch(() => null) : Promise.resolve(null);
+    DICT[b] = Promise.all([loadBook(b), getText(BASE + FILE.dict(b)), S])
       .then(([B, D, S]) => { B.mw = D.mw; B.par = D.par; B.senses = S ? S.lemmas : null; return B; });
     DICT[b].catch(() => { delete DICT[b]; });
   }

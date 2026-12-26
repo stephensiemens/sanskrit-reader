@@ -44,6 +44,9 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.6.0** (26 December 2026): the senses a dictionary cites from the text, for any text. With `CONFIG.sensesFile` the
+  program reads `<prefix>-book<b>-senses-vN.txt` (`FILE.senses`) with the dictionary file; `CONFIG.sensesLabels` names the
+  lists (`mw`, and `mw2` for a second list of Monier-Williams senses in place 3). Without them, nothing changes.
 - **1.5.0** (26 December 2026): from the Rāmāyaṇa page (v34). A word shown on its own (split lines, word lists, the word
   panel, concordance) takes its pause form: final s and r become ḥ, a final voiced stop its voiceless one (*punaḥ*, not
   *punar*); compound members before the last stay stems. The sandhi can be chosen with Merged | Split tabs (`.sandhiT`,

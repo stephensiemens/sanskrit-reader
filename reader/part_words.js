@@ -57,10 +57,15 @@ function wordEntry(B, w, opts) {
   return h;
 }
 // the senses that Monier-Williams and the Petersburg dictionary cite from the Rāmāyaṇa (folded: a second level of detail)
+// The senses a dictionary cites from the text: [Monier-Williams senses, Petersburg senses, Petersburg citations, a second list
+// of Monier-Williams senses]. A text names the lists in CONFIG.sensesLabels (mw, mw2: n → label; 1.6.0); the Rāmāyaṇa's are the default.
+const nSenses = n => n === 1 ? 'the sense' : n + ' senses';
 function sensesHTML(B, li) {
   const S = B.senses && B.senses[li]; if (!S) return '';
+  const lab = Object.assign({ mw: n => `In the Rāmāyaṇa: ${nSenses(n)} Monier-Williams cites from it` }, CONFIG.sensesLabels || {});
   let h = '';
-  if (S[0].length) h += `<details class="rsn"><summary>In the Rāmāyaṇa: ${S[0].length === 1 ? 'the sense' : S[0].length + ' senses'} Monier-Williams cites from it</summary><ul>${S[0].map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
+  if (S[0].length) h += `<details class="rsn"><summary>${lab.mw(S[0].length)}</summary><ul>${S[0].map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
+  if (S[3] && S[3].length && lab.mw2) h += `<details class="rsn"><summary>${lab.mw2(S[3].length)}</summary><ul>${S[3].map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
   if (S[1].length) h += `<details class="pwg"><summary>Petersburg dictionary (German): ${S[2]} citation${S[2] === 1 ? '' : 's'} from the Rāmāyaṇa</summary><ul>${S[1].map(([hom, lab, g, n]) => `<li>${hom ? hom + '. ' : ''}${esc(lab)} ${esc(g)} <span class="note">(${n}×)</span></li>`).join('')}</ul></details>`;
   return h;
 }
