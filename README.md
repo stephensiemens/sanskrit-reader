@@ -44,6 +44,9 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.9.0** (26 December 2026): a compound that runs on across two quarter-lines of a long metre (its parts on both
+  lines share one compound number) opens whole in the word panel from either line. `tools/sandhi.py` also lets a vowel
+  double a following ch (*vai cchinne*), which the sandhi proof needs for such lines.
 - **1.8.0** (26 December 2026): the word panel's notes on how a word or compound was analysed (checked by hand,
   corrected by the project, divided automatically or by the Heritage engine) may be reworded through `CONFIG.uncText` too
   (keys `checked`, `fixed`, `cpd`, `cpdHeritage`, `cpdChecked`, `cpdFixed`). Without them, nothing changes.

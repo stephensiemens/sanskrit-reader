@@ -171,6 +171,8 @@ def junction(a, b, compound=False):
         else: return reroute('ḥ')
         return out
     if x == 's': return reroute('ḥ')
+    # a vowel before ch doubles it: always after a short vowel, optionally after a long one (vai cchinne; 26 Dec 2026)
+    if is_vowel(x) and y == 'ch': add(0, '', 'cch', f'{x}+ch→{x} cch')
     add(0, '', None, '—')
     return out
 

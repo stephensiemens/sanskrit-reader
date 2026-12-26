@@ -160,9 +160,12 @@ function showWords(ids) {
   const first = B.words[ids[0]], l = B.lines[first[0]];
   const text = l[4].slice(Math.min(...ids.map(i => B.words[i][1])), Math.max(...ids.map(i => B.words[i][2])));
   let h = `<h2>${st.script === 'iast' ? d2i(text) : text}</h2><div class="note">${l[0]}</div>`;
-  // split the clicked unit into compounds and single words, in text order
-  const units = [];
-  for (const wi of ids) {
+  // split the clicked unit into compounds and single words, in text order; a compound that runs on across two
+  // quarter-lines of a long metre is shown whole from either line (1.9.0)
+  const units = [], all = ids.slice();
+  for (let a = all[0]; a > 0 && B.words[a][6] && B.words[a - 1][6] === B.words[a][6]; ) all.unshift(--a);
+  for (let z = all[all.length - 1]; z + 1 < B.words.length && B.words[z][6] && B.words[z + 1][6] === B.words[z][6]; ) all.push(++z);
+  for (const wi of all) {
     const w = B.words[wi], u = units[units.length - 1];
     if (w[6] && u && u.cpd === w[6]) u.ws.push(wi); else units.push({ cpd: w[6] || 0, ws: [wi] });
   }
