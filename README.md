@@ -44,6 +44,9 @@ The built page is self-contained: it loads only its own program and data files f
 - Before releasing a change, build every text's current program with `READER_DIR` pointing at this checkout. Where the change was not meant to alter a text, its built file must be identical to its published one.
 - History on `main` is never rewritten, because the texts' pins point into it.
 
+- **1.8.0** (26 December 2026): the word panel's notes on how a word or compound was analysed (checked by hand,
+  corrected by the project, divided automatically or by the Heritage engine) may be reworded through `CONFIG.uncText` too
+  (keys `checked`, `fixed`, `cpd`, `cpdHeritage`, `cpdChecked`, `cpdFixed`). Without them, nothing changes.
 - **1.7.0** (26 December 2026): a text may reword the notes on uncertain words (`CONFIG.uncText`, key → text, `seam`
   for the note on a word across two half-lines) and relabel where a short meaning comes from (`CONFIG.glossLabels`, key
   `epic`, `d`, `m` or `f` → [label, title]). Without them, nothing changes.

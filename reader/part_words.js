@@ -11,8 +11,17 @@ const UNC = {
   r: 'Not confirmed: the form is in the table of a different tense or mood from the one given here.',
   v: 'Not confirmed: Monier-Williams has no sure entry for this dictionary form, so the meaning is uncertain.'
 };
-// a text may reword these notes: CONFIG.uncText (key → text; 'seam' for UNC_SEAM) (1.7.0)
-const uncText = k => (CONFIG.uncText && CONFIG.uncText[k]) || (k === 'seam' ? UNC_SEAM : UNC[k]) || 'Not confirmed.';
+// notes in the word panel on how a word or compound was analysed (1.8.0: a text may reword them too)
+const NOTE = {
+  checked: 'Checked by hand.',
+  fixed: 'Corrected by the project: the automatic analysis failed a check (it did not rebuild the printed letters, or it was plainly wrong). Not yet reviewed by a scholar.',
+  cpd: 'Divided into its parts automatically, from a list of attested words; not yet checked. The division is sometimes wrong.',
+  cpdHeritage: 'Divided by the Sanskrit Heritage engine; not yet checked.',
+  cpdChecked: 'Division checked by hand.',
+  cpdFixed: 'Division corrected by the project after the automatic one failed the sandhi check. Not yet reviewed by a scholar.'
+};
+// a text may reword these notes: CONFIG.uncText (key → text; 'seam' for UNC_SEAM; the keys of NOTE) (1.7.0, 1.8.0)
+const uncText = k => (CONFIG.uncText && CONFIG.uncText[k]) || (k === 'seam' ? UNC_SEAM : UNC[k] || NOTE[k]) || 'Not confirmed.';
 // a word on its own, as before a pause: final s and r become ḥ, a final voiced stop its voiceless one (1.5.0).
 // The members of a compound before its last are stems and stay as they are.
 const PAUSE = { g: 'k', d: 't', 'ḍ': 'ṭ', b: 'p' };
@@ -53,8 +62,8 @@ function wordEntry(B, w, opts) {
   if (opts.table) h += paradigmHTML(B, w);
   if (w[19]) h += `<div class="altan">${w[20] === 'rule' ? 'The automatic analysis had: ' : 'Also possible: '}${esc(w[19])}</div>`;
   if (w[20] === 'heritage') h += `<div class="note" style="margin-top:4px">Analysis from the Sanskrit Heritage engine (the word is not in the corpus).</div>`;
-  if (w[20] === 'checked' && !w[6]) h += `<div class="note" style="margin-top:4px">Checked by hand.</div>`;
-  if (w[20] === 'fixed' && !w[6]) h += `<div class="note" style="margin-top:4px">Corrected by the project: the automatic analysis failed a check (it did not rebuild the printed letters, or it was plainly wrong). Not yet reviewed by a scholar.${w[19] ? '' : ''}</div>`;
+  if (w[20] === 'checked' && !w[6]) h += `<div class="note" style="margin-top:4px">${esc(uncText('checked'))}</div>`;
+  if (w[20] === 'fixed' && !w[6]) h += `<div class="note" style="margin-top:4px">${esc(uncText('fixed'))}</div>`;
   h += `<div class="note" style="margin-top:6px"><button class="lnk" data-lem="${w[4]}">${L[5]}× in the ${CONFIG.short}</button></div>`;
   return h;
 }
@@ -164,10 +173,10 @@ function showWords(ids) {
     h += `<div class="entry cpd"><div class="cpdhead">Compound (samāsa), ${parts.length} parts</div><div class="cpdparts">${whole}</div>`;
     const gl = gramLong(head, B);
     if (gl) h += `<div class="gram">The compound is ${gl}<span class="skt"> (${gramSkt(head, B)})</span>, from its last part.</div>`;
-    if (head[20] === 'cpd') h += `<div class="note unc" style="margin-top:4px">Divided into its parts automatically, from a list of attested words; not yet checked. The division is sometimes wrong.</div>`;
-    else if (head[20] === 'heritage') h += `<div class="note" style="margin-top:4px">Divided by the Sanskrit Heritage engine; not yet checked.</div>`;
-    else if (head[20] === 'checked') h += `<div class="note" style="margin-top:4px">Division checked by hand.</div>`;
-    else if (head[20] === 'fixed') h += `<div class="note" style="margin-top:4px">Division corrected by the project after the automatic one failed the sandhi check. Not yet reviewed by a scholar.</div>`;
+    if (head[20] === 'cpd') h += `<div class="note unc" style="margin-top:4px">${esc(uncText('cpd'))}</div>`;
+    else if (head[20] === 'heritage') h += `<div class="note" style="margin-top:4px">${esc(uncText('cpdHeritage'))}</div>`;
+    else if (head[20] === 'checked') h += `<div class="note" style="margin-top:4px">${esc(uncText('cpdChecked'))}</div>`;
+    else if (head[20] === 'fixed') h += `<div class="note" style="margin-top:4px">${esc(uncText('cpdFixed'))}</div>`;
     if (head[14]) h += `<div class="note" style="margin-top:4px">The whole compound in Monier-Williams:</div>` + mwHTML(B, head[14], true);
     parts.forEach((p, k) => {
       const last = k === parts.length - 1;
