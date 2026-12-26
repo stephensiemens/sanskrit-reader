@@ -11,6 +11,8 @@ const UNC = {
   r: 'Not confirmed: the form is in the table of a different tense or mood from the one given here.',
   v: 'Not confirmed: Monier-Williams has no sure entry for this dictionary form, so the meaning is uncertain.'
 };
+// a text may reword these notes: CONFIG.uncText (key → text; 'seam' for UNC_SEAM) (1.7.0)
+const uncText = k => (CONFIG.uncText && CONFIG.uncText[k]) || (k === 'seam' ? UNC_SEAM : UNC[k]) || 'Not confirmed.';
 // a word on its own, as before a pause: final s and r become ḥ, a final voiced stop its voiceless one (1.5.0).
 // The members of a compound before its last are stems and stay as they are.
 const PAUSE = { g: 'k', d: 't', 'ḍ': 'ṭ', b: 'p' };
@@ -45,7 +47,7 @@ function wordEntry(B, w, opts) {
   h += sensesHTML(B, w[4]);
   h += B.mw ? partsNote(L) + L[4].map(e => mwHTML(B, e)).join('') : '<p class="note">Loading Monier-Williams…</p>';
   if (w[9] === 1) h += oursNote(B, w);
-  if (w[16]) h += `<div class="note unc">${w[16] === 'o' ? `Not confirmed. ${esc(w[10] || 'The DCS reads differently here')}, and this analysis belongs to that reading: it does not produce the form printed in the Critical Edition.` : esc(w[20] === 'seam' ? UNC_SEAM : w[20] === 'proof' ? UNC.l : (UNC[w[16]] || 'Not confirmed.'))}${w[17] ? ' ' + esc(w[17]) : ''}</div>`;
+  if (w[16]) h += `<div class="note unc">${w[16] === 'o' ? `Not confirmed. ${esc(w[10] || 'The DCS reads differently here')}, and this analysis belongs to that reading: it does not produce the form printed in the Critical Edition.` : esc(uncText(w[20] === 'seam' ? 'seam' : w[20] === 'proof' ? 'l' : w[16]))}${w[17] ? ' ' + esc(w[17]) : ''}</div>`;
   else if (w[17]) h += `<div class="note chkd" style="margin-top:4px">Confirmed on a second look: ${esc(w[17])}</div>`;
   if (L[9]) h += `<div class="note" style="margin-top:4px">${esc(L[9])}</div>`;
   if (opts.table) h += paradigmHTML(B, w);
@@ -71,11 +73,12 @@ function sensesHTML(B, li) {
 }
 function glossSrc(L) {
   // where the short meaning comes from: L[8] reviewed; L[10] = m (a Monier-Williams sense), f (its first sense), d (the DCS word list)
-  const t = (label, title) => `<span class="note" title="${title}">· ${label}</span>`;
-  if (L[8]) return t('epic sense', 'Chosen for the epic sense by Claude, from Monier-Williams and the Petersburg dictionary; not yet checked by a scholar');
-  if (L[10] === 'd') return t('DCS word list', 'The meaning given in the word list of the Digital Corpus of Sanskrit. Monier-Williams has no entry for this form, or none that fits');
-  if (L[10] === 'm') return t('Monier-Williams', 'The sense in Monier-Williams that fits this word (not always its first); not yet chosen for this text');
-  return t('Monier-Williams’ first sense', 'The first sense Monier-Williams gives; not yet chosen for this text');
+  // a text may relabel these: CONFIG.glossLabels (key epic, d, m or f → [label, title]) (1.7.0)
+  const t = (k, label, title) => { const o = CONFIG.glossLabels && CONFIG.glossLabels[k]; if (o) [label, title] = o; return `<span class="note" title="${title}">· ${label}</span>`; };
+  if (L[8]) return t('epic', 'epic sense', 'Chosen for the epic sense by Claude, from Monier-Williams and the Petersburg dictionary; not yet checked by a scholar');
+  if (L[10] === 'd') return t('d', 'DCS word list', 'The meaning given in the word list of the Digital Corpus of Sanskrit. Monier-Williams has no entry for this form, or none that fits');
+  if (L[10] === 'm') return t('m', 'Monier-Williams', 'The sense in Monier-Williams that fits this word (not always its first); not yet chosen for this text');
+  return t('f', 'Monier-Williams’ first sense', 'The first sense Monier-Williams gives; not yet chosen for this text');
 }
 // the meaning line of a dictionary form; a form with no dictionary meaning says so
 function glossLine(L, style) {
